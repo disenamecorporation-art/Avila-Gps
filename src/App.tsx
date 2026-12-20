@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { Preloader } from './components/Preloader';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { WhatsAppButton } from './components/WhatsAppButton';
 import { AppointmentModal } from './components/AppointmentModal';
+import { NoticeModal } from './components/NoticeModal';
 import { Home } from './pages/Home';
 import { Nosotros } from './pages/Nosotros';
 import { Servicios } from './pages/Servicios';
@@ -34,8 +35,13 @@ const ScrollToTop = () => {
 
 export default function App() {
   const [appointmentModalOpen, setAppointmentModalOpen] = useState(false);
+  const [noticeModalOpen, setNoticeModalOpen] = useState(false);
   const [selectedServiceId, setSelectedServiceId] = useState<string>('');
   const [selectedDoctorName, setSelectedDoctorName] = useState<string>('');
+
+  const handlePreloaderComplete = useCallback(() => {
+    setNoticeModalOpen(true);
+  }, []);
 
   const handleOpenAppointment = (serviceId: string = '', doctorName: string = '') => {
     setSelectedServiceId(serviceId);
@@ -46,7 +52,13 @@ export default function App() {
   return (
     <BrowserRouter>
       {/* Initial Loading Screen */}
-      <Preloader />
+      <Preloader onComplete={handlePreloaderComplete} />
+
+      {/* Official Notice Popup */}
+      <NoticeModal
+        isOpen={noticeModalOpen}
+        onClose={() => setNoticeModalOpen(false)}
+      />
 
       {/* Scroll to Top on Navigation */}
       <ScrollToTop />
